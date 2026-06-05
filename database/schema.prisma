@@ -1,0 +1,183 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Usuario {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  passwordHash  String
+  nombre        String
+  apellidos     String
+  telefono      String?
+  whatsapp      String?
+  role          String         @default("USUARIO") // "ADMIN", "MODERADOR", "USUARIO"
+  ciudadId      String?
+  distritoId    String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  
+  ciudad        Ciudad?        @relation(fields: [ciudadId], references: [id])
+  distrito      Distrito?      @relation(fields: [distritoId], references: [id])
+  
+  publicaciones Publicacion[]
+  favoritos     Favorito[]
+  reportes      Reporte[]
+}
+
+model Ciudad {
+  id            String         @id @default(uuid())
+  nombre        String         @unique
+  distritos     Distrito[]
+  usuarios      Usuario[]
+  publicaciones Publicacion[]
+}
+
+model Distrito {
+  id            String         @id @default(uuid())
+  nombre        String
+  ciudadId      String
+  ciudad        Ciudad         @relation(fields: [ciudadId], references: [id], onDelete: Cascade)
+  usuarios      Usuario[]
+  publicaciones Publicacion[]
+
+  @@unique([nombre, ciudadId])
+}
+
+model Categoria {
+  id            String         @id @default(uuid())
+  nombre        String         @unique // EMPLEOS, ALQUILERES, NEGOCIOS, SERVICIOS, EVENTOS, PROMOCIONES
+  slug          String         @unique
+  descripcion   String?
+  icono         String?        // Lucide icon name
+  publicaciones Publicacion[]
+}
+
+model Publicacion {
+  id            String         @id @default(uuid())
+  titulo        String
+  descripcion   String
+  precio        Float?
+  tipoPrecio    String         @default("FIJO") // "FIJO", "NEGOCIABLE", "GRATIS", "MENSUAL", "POR_HORA"
+  whatsapp      String         // Contact number
+  direccion     String?
+  categoriaId   String
+  usuarioId     String
+  ciudadId      String
+  distritoId    String
+  subcategoria  String?        // Subcategory inside category
+  estado        String         @default("PENDIENTE") // "PENDIENTE", "APROBADA", "RECHAZADA", "PAUSADA"
+  destacada     Boolean        @default(false)
+  planId        String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  
+  // Especificaciones opcionales para alquileres y otros inmuebles
+  dormitorios   Int?
+  banos         Int?
+  amoblado      Boolean?
+  mascotas      Boolean?
+  cochera       Boolean?
+  areaMetros    Float?
+
+  categoria     Categoria      @relation(fields: [categoriaId], references: [id])
+  usuario       Usuario        @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  ciudad        Ciudad         @relation(fields: [ciudadId], references: [id])
+  distrito      Distrito       @relation(fields: [distritoId], references: [id])
+  plan          Plan?          @relation(fields: [planId], references: [id])
+  
+  imagenes      Imagen[]
+  favoritos     Favorito[]
+  reportes      Reporte[]
+  estadisticas  Estadistica[]
+}
+
+model Imagen {
+  id            String         @id @default(uuid())
+  url           String
+  publicacionId String
+  publicacion   Publicacion    @relation(fields: [publicacionId], references: [id], onDelete: Cascade)
+  isPrincipal   Boolean        @default(false)
+  createdAt     DateTime       @default(now())
+}
+
+model Favorito {
+  id            String         @id @default(uuid())
+  usuarioId     String
+  publicacionId String
+  createdAt     DateTime       @default(now())
+  
+  usuario       Usuario        @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  publicacion   Publicacion    @relation(fields: [publicacionId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, publicacionId])
+}
+
+model Reporte {
+  id            String         @id @default(uuid())
+  motivo        String         // SPAM, INFORMACION_FALSA, CONTENIDO_INAPROPIADO, ESTAFA
+  descripcion   String
+  estado        String         @default("PENDIENTE") // PENDIENTE, REVISADO, DESCARTADO
+  usuarioId     String?        // Nullable if reporter is guest
+  publicacionId String
+  createdAt     DateTime       @default(now())
+  
+  usuario       Usuario?       @relation(fields: [usuarioId], references: [id])
+  publicacion   Publicacion    @relation(fields: [publicacionId], references: [id], onDelete: Cascade)
+}
+
+model Plan {
+  id            String         @id @default(uuid())
+  nombre        String         @unique // Plan Gratuito, Plan Emprendedor, Plan Premium, Plan Empresa
+  precio        Float
+  duracionDias  Int
+  destacada     Boolean        @default(false)
+  publicaciones Publicacion[]
+}
+
+model Banner {
+  id            String         @id @default(uuid())
+  titulo        String
+  imageUrl      String
+  linkUrl       String?
+  posicion      String         // BANNER_SUPERIOR, BANNER_LATERAL, BANNER_HOME
+  activo        Boolean        @default(true)
+  fechaInicio   DateTime?
+  fechaFin      DateTime?
+  createdAt     DateTime       @default(now())
+}
+
+model Estadistica {
+  id            String         @id @default(uuid())
+  publicacionId String
+  vistas        Int            @default(0)
+  clicksWhatsapp Int           @default(0)
+  clicksTotal   Int            @default(0)
+  updatedAt     DateTime       @updatedAt
+  
+  publicacion   Publicacion    @relation(fields: [publicacionId], references: [id], onDelete: Cascade)
+}
+
+model Auditoria {
+  id            String         @id @default(uuid())
+  usuarioId     String?
+  accion        String         // LOGIN, CREAR_PUBLICACION, ELIMINAR_PUBLICACION, REVERSION, etc.
+  detalles      String
+  ipAddress     String?
+  createdAt     DateTime       @default(now())
+}
+
+model Noticia {
+  id        String   @id @default(uuid())
+  tipo      String   // NOVEDAD, PROBLEMA, INFO, EVENTO
+  titulo    String
+  contenido String
+  fecha     String   // Formatted localized date representation
+  autor     String
+  createdAt DateTime @default(now())
+}
+

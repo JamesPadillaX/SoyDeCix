@@ -1,0 +1,6 @@
+{
+  "name": "SoyDeCix",
+  "description": "Plataforma clasificada líder para empleos, alquileres, negocios, servicios, eventos y promociones en Chiclayo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
