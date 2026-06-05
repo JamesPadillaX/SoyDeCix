@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../store/authStore';
+import chiclayoCity from '../assets/chiclayo_cityscape_hd.png';
 import {
   Briefcase,
   Home as HomeIcon,
@@ -130,7 +131,7 @@ export default function PublicarView() {
         {/* Background Image of Chiclayo */}
         <div className="absolute inset-0 z-0">
           <img 
-            src="/src/assets/chiclayo_cityscape.png" 
+            src={chiclayoCity} 
             alt="Chiclayo, Lambayeque" 
             className="w-full h-full object-cover object-center opacity-40 scale-105 transition-transform duration-[10s] hover:scale-100"
           />

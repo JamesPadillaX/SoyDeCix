@@ -45,7 +45,7 @@ export default function Footer({ onNavigate }: FooterProps) {
   }, []);
 
   const socials = settings?.socials || {
-    instagram: "https://instagram.com/soy_de_cix",
+    instagram: "https://www.instagram.com/zerco.gg/",
     tiktok: "https://tiktok.com/@soydecix",
     whatsapp: "https://wa.me/51900000000"
   };

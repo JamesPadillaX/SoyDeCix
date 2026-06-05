@@ -71,6 +71,11 @@ export interface Publicacion {
   plan?: Plan | null;
   imagenes?: Imagen[];
   estadisticas?: Estadistica[];
+
+  // Especificaciones para la sección Ventas (artículos de segunda mano)
+  estadoProducto?: string | null;
+  medidas?: string | null;
+  caracteristicas?: string | null;
 }
 
 export interface Imagen {

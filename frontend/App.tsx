@@ -11,6 +11,7 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import ListingDetailView from './pages/ListingDetailView';
 import LegalView from './pages/LegalView';
 import HomeCix from './pages/HomeCix';
+import VentasView from './pages/VentasView';
 import ToastContainer, { ToastMessage } from './components/Toast';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 
@@ -68,6 +69,8 @@ function MainAppShell() {
       document.title = 'SoyDeCix - Clasificados Gratis en Chiclayo';
     } else if (path === '/inicio') {
       document.title = 'Inicio - SoyDeCix';
+    } else if (path === '/ventas') {
+      document.title = 'Ventas Chiclayo - Compra y vende artículos | SoyDeCix';
     } else if (path === '/publicar') {
       document.title = 'Publicar Anuncio Gratis - SoyDeCix';
     } else if (path === '/auth') {
@@ -183,7 +186,10 @@ function MainAppShell() {
       />
 
       {/* Main body canvas section with appropriate fluid container blocks */}
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 pt-8 pb-24 md:pb-8 sm:px-6">
+      <main className={`flex-1 mx-auto w-full pb-24 md:pb-8 ${
+        location.pathname === '/inicio' ? 'pt-0' : 'max-w-7xl px-4 pt-8 sm:px-6'
+      }`}>
+
         <Routes>
           <Route path="/" element={
             <HomeView
@@ -196,6 +202,10 @@ function MainAppShell() {
           } />
 
           <Route path="/inicio" element={<HomeCix />} />
+
+          <Route path="/ventas" element={
+            <VentasView />
+          } />
 
           <Route path="/publicar" element={<PublicarView />} />
 

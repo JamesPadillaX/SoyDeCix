@@ -128,6 +128,9 @@ export class ListingService {
       mascotas,
       cochera,
       areaMetros,
+      estadoProducto,
+      medidas,
+      caracteristicas,
     } = body;
 
     const chiclayo = await masterRepo.findFirstCity('Chiclayo');
@@ -164,6 +167,9 @@ export class ListingService {
       mascotas: mascotas !== undefined ? mascotas : null,
       cochera: cochera !== undefined ? cochera : null,
       areaMetros: areaMetros !== undefined ? areaMetros : null,
+      estadoProducto: estadoProducto || null,
+      medidas: medidas || null,
+      caracteristicas: caracteristicas || null,
     });
 
     const defaultImg = imageUrl || 'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?auto=format&fit=crop&w=600&q=80';
@@ -220,7 +226,10 @@ export class ListingService {
       amoblado,
       mascotas,
       cochera,
-      areaMetros
+      areaMetros,
+      estadoProducto,
+      medidas,
+      caracteristicas,
     } = body;
 
     const listing = await listingRepo.findById(id);
@@ -255,6 +264,9 @@ export class ListingService {
       mascotas: mascotas !== undefined ? mascotas : undefined,
       cochera: cochera !== undefined ? cochera : undefined,
       areaMetros: areaMetros !== undefined ? (areaMetros ? parseFloat(areaMetros) : null) : undefined,
+      estadoProducto: estadoProducto !== undefined ? estadoProducto : undefined,
+      medidas: medidas !== undefined ? medidas : undefined,
+      caracteristicas: caracteristicas !== undefined ? caracteristicas : undefined,
     });
 
     if (imageUrl) {

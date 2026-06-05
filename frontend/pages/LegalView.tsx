@@ -66,7 +66,7 @@ export default function LegalView({ initialSection = 'privacidad', onBack }: Leg
   }, []);
 
   const socials = settings?.socials || {
-    instagram: "https://instagram.com/soy_de_cix",
+    instagram: "https://www.instagram.com/zerco.gg/",
     tiktok: "https://tiktok.com/@soydecix",
     whatsapp: "https://wa.me/51900000000"
   };
@@ -75,16 +75,17 @@ export default function LegalView({ initialSection = 'privacidad', onBack }: Leg
     privacidad: `POLÍTICA DE PRIVACIDAD Y PROTECCIÓN DE DATOS PERSONALES
 
 1. COMPROMISO DE CONFIDENCIALIDAD
-En SoyDeCix nos tomamos muy en serio la confianza de la comunidad chiclayana. Esta política detalla cómo recopilamos y resguardamos la información provista al registrarse o publicar anuncios locales de empleo, alquiler y servicios en Lambayeque.
+En SoyDeCix nos tomamos muy en serio la confianza de la comunidad chiclayana. Esta política detalla cómo recopilamos, resguardamos y mostramos la información provista al registrarse o publicar anuncios locales de empleo, alquiler y servicios en Lambayeque.
 
-2. RECOPILACIÓN DE DATOS RELEVANTES
+2. RECOPILACIÓN Y VISIBILIDAD PÚBLICA DE DATOS
 Solo solicitamos y guardamos información esencial para facilitar el contacto directo entre oferente y demandante:
-- Identificación Básica: Nombre de usuario, correo electrónico.
+- Identificación Pública del Usuario: Al registrarse en la plataforma, su NOMBRE y APELLIDOS ingresados pasarán a ser INFORMACIÓN PÚBLICA. Esto significa que cualquier visitante de la web podrá ver su nombre y apellidos vinculados a sus anuncios publicados y a su perfil. Esta medida es indispensable para fomentar la confianza, seguridad y transparencia dentro de la comunidad de Chiclayo.
+- Datos de Acceso Privados: Su dirección de correo electrónico y contraseña se mantienen estrictamente privados y encriptados en nuestros servidores.
 - Datos de Publicaciones: Título del anuncio, descripción, fotografías del servicio, presupuesto referencial y el número de contacto de WhatsApp.
 - Datos de Uso: Preferencias de búsqueda guardadas en favoritos y registros técnicos de seguridad de interacción.
 
-3. USO DE LA INFORMACIÓN
-El propósito primordial de almacenar estos datos es proveer el funcionamiento óptimo de los listados gratuitos. Bajo ninguna circunstancia vendemos, alquilamos ni transferimos sus datos personales a terceras empresas con fines publicitarios.
+3. USO DE LA INFORMACIÓN Y TRANSPARENCIA
+El propósito primordial de almacenar estos datos es proveer el funcionamiento óptimo de los listados gratuitos y permitir la validación de identidad básica mediante el nombre público. Bajo ninguna circunstancia vendemos, alquilamos ni transferimos sus datos privados (como el correo electrónico) a terceras empresas con fines publicitarios.
 
 4. CONTROL SOBRE SUS PUBLICACIONES
 El usuario mantiene el control absoluto y perpetuo sobre el contenido que sube. Puede modificar o dar de baja definitiva cualquier publicación clásica de forma instantánea ingresando a su panel de control privado.
@@ -93,18 +94,20 @@ El usuario mantiene el control absoluto y perpetuo sobre el contenido que sube. 
 Nos reservamos el derecho a modificar las políticas para adecuarlas a las normas peruanas de protección de datos (Ley N° 29733). Si tuviera consultas adicionales o requiere la eliminación completa de su perfil, contáctenos mediante la sección correspondiente.`,
     terminos: `TÉRMINOS Y CONDICIONES DE USO DE LA PLATAFORMA SOYDECIX
 
-1. NATURALEZA GRATUITA DE LA PLATAFORMA
-SoyDeCix es un servicio de anuncios clasificados 100% gratuito diseñado específicamente para impulsar el empleo y los servicios en Chiclayo y todo Lambayeque. No cobramos comisiones por transacciones, no procesamos pagos en línea, ni intervenimos en los acuerdos comerciales resultantes.
+1. NATURALEZA GRATUITA Y EXCLUSIÓN DE COBROS EN LÍNEA
+SoyDeCix es un servicio de anuncios clasificados 100% gratuito diseñado específicamente para impulsar el empleo y los servicios en Chiclayo y todo Lambayeque.
+- CERO COBROS DIRECTOS: Bajo ninguna circunstancia se realiza, procesa ni solicita ningún tipo de pago o cobro directamente en esta página web. No contamos con pasarelas de pago, no requerimos datos de tarjetas de crédito o débito, ni solicitamos transferencias bancarias para el uso ordinario o la publicación de anuncios.
+- Si algún usuario o sistema le solicita ingresar datos de pago o realizar un cobro dentro de la plataforma, repórtelo de inmediato a soporte@soydecix.com, ya que podría tratarse de una suplantación de identidad.
 
 2. RESPONSABILIDAD DEL ANUNCIANTE
-Al publicar en cualquiera de nuestras categorías (empleos, arriendos, servicios, etc.), usted asume total responsabilidad civil y penal sobre la veracidad del contenido:
+Al registrarse y publicar en cualquiera de nuestras categorías (empleos, arriendos, servicios, etc.), usted asume total responsabilidad civil y penal sobre la veracidad del contenido. Dado que su NOMBRE y APELLIDOS de registro son PÚBLICOS para toda la comunidad, su identidad estará asociada directamente a lo que anuncie:
 - Veracidad: La información, salarios descritos, condiciones de arrendamiento e imágenes deben ser reales y vigentes.
 - Propiedad intelectual: El material fotográfico o marcas presentadas deben ser de su propiedad o contar con permiso formal de uso.
 - Normas de Convivencia: Está prohibido anunciar servicios ilícitos, pirámides financieras, loterías fuera de ley, contenido obsceno o material discriminatorio.
 
 3. EXCLUSIÓN DE GARANTÍAS Y TRANSACCIONES
 La interacción e intercambio de dinero ocurren íntegramente fuera de la plataforma (usualmente vía chat directo de WhatsApp o contacto presencial):
-- SoyDeCix no audita preventivamente los perfiles de arrendatarios o postulantes. Recomendamos encarecidamente coordinar visitas en espacios públicos y evitar transferir adelantos monetarios sin verificar las credenciales físicas de la contraparte.
+- SoyDeCix no audita preventivamente los perfiles de arrendatarios o postulantes. Recomendamos encarecipamente coordinar visitas en espacios públicos y evitar transferir adelantos monetarios sin verificar las credenciales físicas de la contraparte.
 - No nos responsabilizamos por desacuerdos contractuales o incumplimientos laborales resultantes del uso de la cartela gratuita.
 
 4. MODERACIÓN Y EXPULSIÓN DE CONTENIDO

@@ -424,6 +424,65 @@ export default function ListingDetailView({ listingId, onBack, onToggleFavorite,
               </div>
             )}
 
+            {/* Especificaciones clave para Ventas */}
+            {categoryName.toUpperCase() === 'VENTAS' && (listing.estadoProducto || listing.medidas || listing.caracteristicas) && (
+              <div className="bg-slate-50/50 rounded-2xl p-5 border border-slate-200/60 space-y-4">
+                <h4 className="text-xs uppercase font-extrabold text-violet-600 tracking-wider flex items-center gap-1.5">
+                  <Sparkles className="h-4 w-4 text-violet-500" />
+                  Detalles del Artículo en Venta
+                </h4>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* Estado del producto */}
+                  {listing.estadoProducto && (
+                    <div className="flex items-center gap-3 bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                      <div className="h-8 w-8 rounded-full bg-violet-50 flex items-center justify-center text-violet-600 shrink-0 text-xs font-bold">
+                        🏷️
+                      </div>
+                      <div>
+                        <span className="block text-[9px] text-slate-400 font-extrabold uppercase">Estado</span>
+                        <span className="text-xs font-black text-slate-800">
+                          {listing.estadoProducto === 'NUEVO' ? '✨ Nuevo' :
+                           listing.estadoProducto === 'COMO_NUEVO' ? '⭐ Como nuevo' :
+                           listing.estadoProducto === 'BUEN_ESTADO' ? '👍 Buen estado' :
+                           listing.estadoProducto === 'REGULAR' ? '🔄 Regular' :
+                           listing.estadoProducto === 'PARA_REPARAR' ? '🔧 Para reparar' :
+                           listing.estadoProducto}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Medidas */}
+                  {listing.medidas && (
+                    <div className="flex items-center gap-3 bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                      <div className="h-8 w-8 rounded-full bg-violet-50 flex items-center justify-center text-violet-600 shrink-0">
+                        <Maximize2 className="h-4.5 w-4.5" />
+                      </div>
+                      <div>
+                        <span className="block text-[9px] text-slate-400 font-extrabold uppercase">Medidas</span>
+                        <span className="text-xs font-black text-slate-800">{listing.medidas}</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Caracteristicas chips */}
+                {listing.caracteristicas && (
+                  <div className="pt-2 border-t border-slate-150">
+                    <span className="block text-[9px] text-slate-400 font-extrabold uppercase mb-2">Características</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {listing.caracteristicas.split(',').map((c, i) => c.trim() && (
+                        <span key={i} className="text-[10px] font-semibold bg-violet-50 text-violet-700 border border-violet-100 px-2.5 py-1 rounded-full uppercase tracking-wider">
+                          {c.trim()}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Description Details Block */}
             <div className="space-y-3">
               <h4 className="text-xs uppercase font-extrabold text-slate-400 tracking-wider">Descripción Detallada</h4>

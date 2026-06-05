@@ -35,4 +35,8 @@ export const createListingSchema = z.object({
   mascotas: z.boolean().nullable().optional(),
   cochera: z.boolean().nullable().optional(),
   areaMetros: z.coerce.number().nullable().optional(),
+  // Opciones de especificaciones para artículos de venta (sección Ventas)
+  estadoProducto: z.string().optional().nullable(),
+  medidas: z.string().optional().nullable(),
+  caracteristicas: z.string().optional().nullable(),
 });

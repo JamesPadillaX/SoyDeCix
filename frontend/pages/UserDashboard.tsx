@@ -31,8 +31,27 @@ import {
   Bath,
   Maximize2,
   Car,
-  Dog
+  Dog,
+  ShoppingBag
 } from 'lucide-react';
+
+const SUBCATEGORIAS_VENTAS = [
+  { value: 'Celulares y Tablets', emoji: '📱' },
+  { value: 'Laptops y Computadoras', emoji: '💻' },
+  { value: 'Electrónica y Audio', emoji: '🎧' },
+  { value: 'Muebles y Decoración', emoji: '🪑' },
+  { value: 'Electrodomésticos', emoji: '🏠' },
+  { value: 'Ropa y Accesorios', emoji: '👕' },
+  { value: 'Zapatillas y Calzado', emoji: '👟' },
+  { value: 'Videojuegos y Consolas', emoji: '🎮' },
+  { value: 'Anime y Coleccionables', emoji: '⚡' },
+  { value: 'Libros y Revistas', emoji: '📚' },
+  { value: 'Deportes y Fitness', emoji: '💪' },
+  { value: 'Vehículos y Motos', emoji: '🏍️' },
+  { value: 'Herramientas', emoji: '🔧' },
+  { value: 'Instrumentos Musicales', emoji: '🎸' },
+  { value: 'Otros', emoji: '📦' },
+];
 
 interface UserDashboardProps {
   onSelectListing: (id: string) => void;
@@ -41,7 +60,7 @@ interface UserDashboardProps {
   showToast?: (type: 'success' | 'info' | 'error' | 'delete' | 'edit', title: string, message: string) => void;
 }
 
-type TabType = 'my-listings' | 'create-listing' | 'favorites' | 'profile';
+type TabType = 'my-listings' | 'create-listing' | 'favorites' | 'profile' | 'my-sales';
 
 export default function UserDashboard({ onSelectListing, favorites, onToggleFavorite, showToast }: UserDashboardProps) {
   const { user, token, updateUser, logout } = useAuth();
@@ -87,6 +106,11 @@ export default function UserDashboard({ onSelectListing, favorites, onToggleFavo
   const [createSuccess, setCreateSuccess] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [platformSettings, setPlatformSettings] = useState<any>(null);
+
+  // Sales specific fields state
+  const [estadoProducto, setEstadoProducto] = useState('');
+  const [medidas, setMedidas] = useState('');
+  const [caracteristicas, setCaracteristicas] = useState('');
 
   // Rental specific specs state
   const [dormitorios, setDormitorios] = useState('');
@@ -195,6 +219,9 @@ export default function UserDashboard({ onSelectListing, favorites, onToggleFavo
 
   const [secondaryImages, setSecondaryImages] = useState<string[]>([]);
 
+  const normalListings = myListings.filter(lst => lst.categoria?.nombre?.toUpperCase() !== 'VENTAS' && lst.categoria?.slug !== 'ventas');
+  const salesListings = myListings.filter(lst => lst.categoria?.nombre?.toUpperCase() === 'VENTAS' || lst.categoria?.slug === 'ventas');
+
   // Handle Create or Edit Listing action
   const handleCreateListing = async (e: any) => {
     e.preventDefault();
@@ -204,6 +231,7 @@ export default function UserDashboard({ onSelectListing, favorites, onToggleFavo
     try {
       const selectedCategory = categories.find(c => c.id === catSel);
       const isAlquileres = selectedCategory?.nombre?.toUpperCase() === 'ALQUILERES';
+      const isVentas = selectedCategory?.nombre?.toUpperCase() === 'VENTAS' || selectedCategory?.slug === 'ventas';
 
       const payload = {
         titulo,
@@ -225,6 +253,10 @@ export default function UserDashboard({ onSelectListing, favorites, onToggleFavo
         mascotas: isAlquileres ? mascotas : false,
         cochera: isAlquileres ? cochera : false,
         areaMetros: isAlquileres && areaMetros ? parseFloat(areaMetros) : null,
+        // Sales specific properties (only send if category is Ventas)
+        estadoProducto: isVentas && estadoProducto ? estadoProducto : null,
+        medidas: isVentas && medidas ? medidas : null,
+        caracteristicas: isVentas && caracteristicas ? caracteristicas : null,
       };
 
       const url = editingId ? `/api/listings/${editingId}` : '/api/listings';
@@ -278,6 +310,11 @@ export default function UserDashboard({ onSelectListing, favorites, onToggleFavo
       setMascotas(false);
       setCochera(false);
       setAreaMetros('');
+
+      // Reset sales specs
+      setEstadoProducto('');
+      setMedidas('');
+      setCaracteristicas('');
       
       // Reload lists
       loadDashboardData();
@@ -310,6 +347,11 @@ export default function UserDashboard({ onSelectListing, favorites, onToggleFavo
     setCochera(!!lst.cochera);
     setAreaMetros(lst.areaMetros !== undefined && lst.areaMetros !== null ? String(lst.areaMetros) : '');
 
+    // Set sales specs
+    setEstadoProducto(lst.estadoProducto || '');
+    setMedidas(lst.medidas || '');
+    setCaracteristicas(lst.caracteristicas || '');
+
     // Set images
     const principal = lst.imagenes?.find((img: any) => img.isPrincipal)?.url || '';
     setImageUrl(principal);
@@ -323,6 +365,8 @@ export default function UserDashboard({ onSelectListing, favorites, onToggleFavo
   };
 
   const handleCancelEdit = () => {
+    const isVentas = categories.find(c => c.id === catSel)?.nombre?.toUpperCase() === 'VENTAS';
+
     setEditingId(null);
     setTitulo('');
     setDescripcion('');
@@ -343,7 +387,12 @@ export default function UserDashboard({ onSelectListing, favorites, onToggleFavo
     setCochera(false);
     setAreaMetros('');
 
-    setActiveTab('my-listings');
+    // Reset sales specs
+    setEstadoProducto('');
+    setMedidas('');
+    setCaracteristicas('');
+
+    setActiveTab(isVentas ? 'my-sales' : 'my-listings');
   };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>, isSecondary: boolean, index?: number) => {
@@ -547,6 +596,18 @@ export default function UserDashboard({ onSelectListing, favorites, onToggleFavo
             </button>
 
             <button 
+              onClick={() => setActiveTab('my-sales')}
+              className={`flex items-center gap-2.5 px-4.5 py-2.5 rounded-xl font-display text-xs font-extrabold transition text-left cursor-pointer shrink-0 ${
+                activeTab === 'my-sales' 
+                  ? 'bg-violet-50 text-violet-700 shadow-sm' 
+                  : 'text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              <ShoppingBag className="h-4.5 w-4.5" />
+              Mis Ventas (Marketplace)
+            </button>
+
+            <button 
               onClick={() => setActiveTab('create-listing')}
               className={`flex items-center gap-2.5 px-4.5 py-2.5 rounded-xl font-display text-xs font-extrabold transition text-left cursor-pointer shrink-0 ${
                 activeTab === 'create-listing' 
@@ -591,47 +652,47 @@ export default function UserDashboard({ onSelectListing, favorites, onToggleFavo
         {/* TAB 1: LIST MY CLASSIFIEDS */}
         {activeTab === 'my-listings' && (
           <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
-              <h2 className="font-display text-lg font-extrabold tracking-tight text-slate-900">
-                Mis Clasificados Publicados ({myListings.length})
-              </h2>
-              <button 
-                onClick={() => setActiveTab('create-listing')}
-                className="flex items-center justify-center gap-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl border border-transparent shadow shadow-blue-500/10 transition active:scale-95"
-              >
-                <PlusCircle className="h-3.5 w-3.5" /> Publicar Otro Anuncio
-              </button>
-            </div>
-
-            {loading ? (
-              <div className="text-center py-12">
-                <p className="text-xs text-slate-400 font-bold">Consultando la base de datos de SoyDeCix...</p>
-              </div>
-            ) : myListings.length === 0 ? (
-              <div className="rounded-2xl border-2 border-dashed border-slate-200 bg-white p-12 text-center space-y-4">
-                <LayoutDashboard className="mx-auto h-12 w-12 text-slate-300" />
-                <div className="max-w-xs mx-auto">
-                  <h4 className="font-display text-sm font-extrabold text-slate-800">Ningún clasificado activo</h4>
-                  <p className="text-xs text-slate-500 mt-1">Sube tu primer aviso de empleo, alquiler o negocio chiclayano para recibir prospectos por WhatsApp.</p>
-                </div>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
+                <h2 className="font-display text-lg font-extrabold tracking-tight text-slate-900">
+                  Mis Clasificados Publicados ({normalListings.length})
+                </h2>
                 <button 
                   onClick={() => setActiveTab('create-listing')}
-                  className="text-xs font-bold bg-blue-600 text-white rounded-lg px-4 py-2"
+                  className="flex items-center justify-center gap-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl border border-transparent shadow shadow-blue-500/10 transition active:scale-95"
                 >
-                  Subir Mi Primer Clasificado
+                  <PlusCircle className="h-3.5 w-3.5" /> Publicar Otro Anuncio
                 </button>
               </div>
-            ) : (
-              <div className="space-y-4">
-                <AnimatePresence mode="popLayout">
-                  {myListings.map(lst => {
-                    const hasImage = lst.imagenes && lst.imagenes.length > 0;
-                    const itemImg = hasImage ? lst.imagenes![0].url : 'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?auto=format&fit=crop&w=600&q=80';
-                    
-                    return (
-                      <motion.div 
-                        key={lst.id}
-                        layout
+
+              {loading ? (
+                <div className="text-center py-12">
+                  <p className="text-xs text-slate-400 font-bold">Consultando la base de datos de SoyDeCix...</p>
+                </div>
+              ) : normalListings.length === 0 ? (
+                <div className="rounded-2xl border-2 border-dashed border-slate-200 bg-white p-12 text-center space-y-4">
+                  <LayoutDashboard className="mx-auto h-12 w-12 text-slate-300" />
+                  <div className="max-w-xs mx-auto">
+                    <h4 className="font-display text-sm font-extrabold text-slate-800">Ningún clasificado activo</h4>
+                    <p className="text-xs text-slate-500 mt-1">Sube tu primer aviso de empleo, alquiler o negocio chiclayano para recibir prospectos por WhatsApp.</p>
+                  </div>
+                  <button 
+                    onClick={() => setActiveTab('create-listing')}
+                    className="text-xs font-bold bg-blue-600 text-white rounded-lg px-4 py-2"
+                  >
+                    Subir Mi Primer Clasificado
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <AnimatePresence mode="popLayout">
+                    {normalListings.map(lst => {
+                      const hasImage = lst.imagenes && lst.imagenes.length > 0;
+                      const itemImg = hasImage ? lst.imagenes![0].url : 'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?auto=format&fit=crop&w=600&q=80';
+                      
+                      return (
+                        <motion.div 
+                          key={lst.id}
+                          layout
                         initial={{ opacity: 0, scale: 0.95, y: 15 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: -15 }}
@@ -825,26 +886,49 @@ export default function UserDashboard({ onSelectListing, favorites, onToggleFavo
                   {/* Dynamic Subcategorías */}
                   <div className="min-w-0">
                     <label className="block text-[10px] uppercase font-extrabold text-slate-400 mb-1">Subcategoría (Opcional)</label>
-                    {categories.find(c => c.id === catSel) && 
-                     platformSettings?.categoryHeaders?.[categories.find(c => c.id === catSel)!.nombre.toUpperCase()]?.subcategories?.length > 0 ? (
-                      <CustomSelect
-                        value={subcategoria}
-                        onChange={(val) => setSubcategoria(val)}
-                        options={[
-                          { value: '', label: 'Seleccionar una subcategoría...' },
-                          ...platformSettings.categoryHeaders[categories.find(c => c.id === catSel)!.nombre.toUpperCase()].subcategories.map((sub: string) => ({
-                            value: sub,
-                            label: sub
-                          }))
-                        ]}
-                        placeholder="Seleccionar subcategoría..."
-                        label="Subcategoría"
-                      />
-                    ) : (
-                      <div className="w-full bg-slate-50/50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-400">
-                        No hay subcategorías predefinidas
-                      </div>
-                    )}
+                    {(() => {
+                      const selectedCategory = categories.find(c => c.id === catSel);
+                      const isVentas = selectedCategory?.nombre?.toUpperCase() === 'VENTAS' || selectedCategory?.slug === 'ventas';
+                      
+                      if (isVentas) {
+                        return (
+                          <CustomSelect
+                            value={subcategoria}
+                            onChange={(val) => setSubcategoria(val)}
+                            options={[
+                              { value: '', label: 'Seleccionar una subcategoría...' },
+                              ...SUBCATEGORIAS_VENTAS.map(s => ({
+                                value: s.value,
+                                label: `${s.emoji} ${s.value}`
+                              }))
+                            ]}
+                            placeholder="Seleccionar subcategoría..."
+                            label="Subcategoría"
+                          />
+                        );
+                      }
+
+                      return selectedCategory && 
+                       platformSettings?.categoryHeaders?.[selectedCategory.nombre.toUpperCase()]?.subcategories?.length > 0 ? (
+                        <CustomSelect
+                          value={subcategoria}
+                          onChange={(val) => setSubcategoria(val)}
+                          options={[
+                            { value: '', label: 'Seleccionar una subcategoría...' },
+                            ...platformSettings.categoryHeaders[selectedCategory.nombre.toUpperCase()].subcategories.map((sub: string) => ({
+                              value: sub,
+                              label: sub
+                            }))
+                          ]}
+                          placeholder="Seleccionar subcategoría..."
+                          label="Subcategoría"
+                        />
+                      ) : (
+                        <div className="w-full bg-slate-50/50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-400">
+                          No hay subcategorías predefinidas
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   {/* Distrito */}
@@ -1072,6 +1156,74 @@ export default function UserDashboard({ onSelectListing, favorites, onToggleFavo
                       </div>
                     </div>
                   )}
+
+                  {/* ESPECIFICACIONES DE VENTAS */}
+                  {(() => {
+                    const selectedCategory = categories.find(c => c.id === catSel);
+                    const isVentas = selectedCategory?.nombre?.toUpperCase() === 'VENTAS' || selectedCategory?.slug === 'ventas';
+                    if (!isVentas) return null;
+                    return (
+                      <div className="col-span-1 sm:col-span-2 border-t border-slate-100 pt-5 mt-3 space-y-4 bg-violet-50/20 rounded-2xl p-4 border border-violet-100/50">
+                        <div className="flex items-center gap-2 border-b border-violet-100 pb-2">
+                          <ShoppingBag className="h-4.5 w-4.5 text-violet-650" />
+                          <h3 className="text-xs font-black uppercase text-violet-850 tracking-wide">Detalles del Artículo (Muy recomendado)</h3>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {/* Estado del producto */}
+                          <div className="col-span-1 md:col-span-2">
+                            <label className="block text-[10px] uppercase font-extrabold text-slate-500 mb-2">Estado del artículo</label>
+                            <div className="flex flex-wrap gap-2">
+                              {[
+                                { value: 'NUEVO', label: '✨ Nuevo' },
+                                { value: 'COMO_NUEVO', label: '⭐ Como nuevo' },
+                                { value: 'BUEN_ESTADO', label: '👍 Buen estado' },
+                                { value: 'REGULAR', label: '🔄 Regular' },
+                                { value: 'PARA_REPARAR', label: '🔧 Para reparar' },
+                              ].map(opt => (
+                                <button
+                                  key={opt.value}
+                                  type="button"
+                                  onClick={() => setEstadoProducto(prev => prev === opt.value ? '' : opt.value)}
+                                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                                    estadoProducto === opt.value
+                                      ? 'bg-violet-600 border-violet-600 text-white shadow-sm scale-102'
+                                      : 'bg-white border-slate-200 text-slate-700 hover:border-violet-300'
+                                  }`}
+                                >
+                                  {opt.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Medidas */}
+                          <div>
+                            <label className="block text-[10px] uppercase font-extrabold text-slate-500 mb-1">Medidas (Opcional)</label>
+                            <input
+                              type="text"
+                              placeholder="Ej. 1.80m x 0.90m"
+                              value={medidas}
+                              onChange={(e) => setMedidas(e.target.value)}
+                              className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-semibold focus:outline-none focus:border-violet-500"
+                            />
+                          </div>
+
+                          {/* Características */}
+                          <div>
+                            <label className="block text-[10px] uppercase font-extrabold text-slate-500 mb-1">Características (Separadas por comas)</label>
+                            <input
+                              type="text"
+                              placeholder="Ej. 3 puertas, espejo incluido, color madera"
+                              value={caracteristicas}
+                              onChange={(e) => setCaracteristicas(e.target.value)}
+                              className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-semibold focus:outline-none focus:border-violet-500"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {/* Imagen Principal del Anuncio con Selector de Archivos y Enlace URL como respaldo */}
                   <div className="col-span-1 sm:col-span-2 space-y-3">
@@ -1430,6 +1582,160 @@ export default function UserDashboard({ onSelectListing, favorites, onToggleFavo
                 </button>
               </form>
             </div>
+          </div>
+        )}
+
+        {/* TAB 5: LIST MY SALES LISTINGS */}
+        {activeTab === 'my-sales' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
+              <h2 className="font-display text-lg font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
+                <ShoppingBag className="h-5 w-5 text-violet-600" />
+                Mis Artículos en Venta ({salesListings.length})
+              </h2>
+              <button 
+                onClick={() => {
+                  const ventasCat = categories.find(c => c.slug === 'ventas' || c.nombre.toUpperCase() === 'VENTAS');
+                  if (ventasCat) setCatSel(ventasCat.id);
+                  setActiveTab('create-listing');
+                }}
+                className="flex items-center justify-center gap-1 bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl border border-transparent shadow shadow-violet-500/10 transition active:scale-95 cursor-pointer"
+              >
+                <PlusCircle className="h-3.5 w-3.5" /> Publicar Artículo para Venta
+              </button>
+            </div>
+
+            {loading ? (
+              <div className="text-center py-12">
+                <p className="text-xs text-slate-400 font-bold animate-pulse">Consultando la sección de ventas...</p>
+              </div>
+            ) : salesListings.length === 0 ? (
+              <div className="rounded-2xl border-2 border-dashed border-slate-200 bg-white p-12 text-center space-y-4">
+                <ShoppingBag className="mx-auto h-12 w-12 text-slate-300" />
+                <div className="max-w-xs mx-auto">
+                  <h4 className="font-display text-sm font-extrabold text-slate-800">Ningún artículo en venta</h4>
+                  <p className="text-xs text-slate-500 mt-1">Sube tus artículos (ropero, celular, etc.) para venderlos localmente en Chiclayo.</p>
+                </div>
+                <button 
+                  onClick={() => {
+                    const ventasCat = categories.find(c => c.slug === 'ventas' || c.nombre.toUpperCase() === 'VENTAS');
+                    if (ventasCat) setCatSel(ventasCat.id);
+                    setActiveTab('create-listing');
+                  }}
+                  className="text-xs font-bold bg-violet-650 text-white rounded-lg px-4 py-2 hover:bg-violet-750 transition"
+                >
+                  Publicar Mi Primer Artículo
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <AnimatePresence mode="popLayout">
+                  {salesListings.map(lst => {
+                    const hasImage = lst.imagenes && lst.imagenes.length > 0;
+                    const itemImg = hasImage ? lst.imagenes![0].url : 'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?auto=format&fit=crop&w=600&q=80';
+                    
+                    return (
+                      <motion.div 
+                        key={lst.id}
+                        layout
+                        initial={{ opacity: 0, scale: 0.95, y: 15 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.95, y: -15 }}
+                        transition={{ duration: 0.22, ease: 'easeOut' }}
+                        className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 shadow-sm hover:border-violet-200 transition w-full min-w-0"
+                      >
+                        <div className="flex flex-row items-start gap-3 sm:gap-4 min-w-0 flex-1 w-full">
+                          <img 
+                            src={itemImg} 
+                            alt={lst.titulo} 
+                            referrerPolicy="no-referrer"
+                            className="w-20 h-20 sm:w-24 sm:h-16 rounded-xl object-cover bg-slate-50 border border-slate-100 shrink-0" 
+                          />
+                          <div className="min-w-0 flex-1 w-full">
+                            {/* Badges row */}
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="bg-violet-50 text-violet-750 font-extrabold text-[9px] px-2 py-0.5 rounded-full uppercase leading-none">
+                                {lst.subcategoria || 'Ventas'}
+                              </span>
+                              
+                              <span className={`text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase leading-none ${
+                                lst.estado === 'APROBADA' ? 'bg-emerald-100 text-emerald-800' :
+                                lst.estado === 'PENDIENTE' ? 'bg-amber-100 text-amber-800 animate-pulse' :
+                                lst.estado === 'PAUSADA' ? 'bg-slate-100 text-slate-600' :
+                                'bg-red-100 text-red-800'
+                              }`}>
+                                {lst.estado === 'APROBADA' ? 'APROBADA (En línea)' : lst.estado}
+                              </span>
+
+                              {lst.estadoProducto && (
+                                <span className="bg-slate-100 text-slate-700 border border-slate-205 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase leading-none">
+                                  {lst.estadoProducto}
+                                </span>
+                              )}
+                            </div>
+
+                            <h3 
+                              onClick={() => onSelectListing(lst.id)}
+                              className="font-display font-bold text-slate-800 text-sm mt-1.5 hover:text-violet-600 transition line-clamp-2 break-words cursor-pointer"
+                            >
+                              {lst.titulo}
+                            </h3>
+
+                            {/* Metric stats counters */}
+                            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[10px] text-slate-500 mt-2 font-semibold w-full">
+                              <span className="flex items-center gap-1"><Eye className="h-3.5 w-3.5 text-violet-500" /> {lst.estadisticas && lst.estadisticas[0] ? lst.estadisticas[0].vistas : 0} vistas</span>
+                              <span className="flex items-center gap-1"><MessageCircle className="h-3.5 w-3.5 text-emerald-500" /> {lst.estadisticas && lst.estadisticas[0] ? lst.estadisticas[0].clicksWhatsapp : 0} clics</span>
+                              <span>S/. {lst.precio || 'Consultar'}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Controls dock */}
+                        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end border-t border-slate-100 sm:border-t-0 pt-3 sm:pt-0 shrink-0">
+                          
+                          {/* Play/Pause state switch */}
+                          <button 
+                            onClick={() => handleToggleStatus(lst.id, lst.estado)}
+                            className="h-8 w-8 rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-center transition text-slate-600 cursor-pointer"
+                            title={lst.estado === 'PAUSADA' ? 'Activar Anuncio' : 'Pausar Anuncio'}
+                          >
+                            {lst.estado === 'PAUSADA' ? <Play className="h-3.5 w-3.5 text-emerald-600" /> : <Pause className="h-3.5 w-3.5 text-slate-600" />}
+                          </button>
+
+                          {/* Renew date tracker */}
+                          <button 
+                            onClick={() => handleRenewListing(lst.id)}
+                            className="h-8 w-8 rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-center transition text-slate-600 cursor-pointer"
+                            title="Renovar Anuncio"
+                          >
+                            <RefreshCw className="h-3.5 w-3.5" />
+                          </button>
+
+                          {/* Edit listing trigger */}
+                          <button 
+                            onClick={() => handleStartEdit(lst)}
+                            className="h-8 w-8 rounded-lg border border-violet-200 bg-violet-50/40 text-violet-750 hover:bg-violet-50 flex items-center justify-center transition cursor-pointer"
+                            title="Editar Artículo"
+                          >
+                            <Edit3 className="h-3.5 w-3.5" />
+                          </button>
+
+                          {/* Delete warning */}
+                          <button 
+                            onClick={() => handleDeleteListing(lst.id)}
+                            className="h-8 w-8 rounded-lg border border-slate-200 hover:bg-red-50 hover:text-red-650 flex items-center justify-center transition text-slate-500 cursor-pointer"
+                            title="Eliminar Artículo"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+
+                        </div>
+                      </motion.div>
+                    );
+                  })}
+                </AnimatePresence>
+              </div>
+            )}
           </div>
         )}
       </div>

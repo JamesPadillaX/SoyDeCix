@@ -12,10 +12,11 @@ import {
   Compass,
   Home,
   ChevronRight,
-  Settings
+  Settings,
+  ShoppingBag
 } from 'lucide-react';
 
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import logoSvg from '../assets/logo.svg';
 
@@ -64,6 +65,7 @@ export default function Navbar({ onNavigate, currentView: propCurrentView, onSel
   const currentView = propCurrentView || (
     location.pathname === '/' ? 'home'
       : location.pathname === '/inicio' ? 'inicio'
+      : location.pathname === '/ventas' ? 'ventas'
       : location.pathname.startsWith('/anuncio') ? 'listing-detail'
       : location.pathname.startsWith('/dashboard') ? 'dashboard'
       : location.pathname.startsWith('/admin') ? 'admin'
@@ -119,8 +121,8 @@ export default function Navbar({ onNavigate, currentView: propCurrentView, onSel
         <div className="mx-auto flex h-16.5 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           
           {/* Brand */}
-          <div 
-            onClick={() => handleNavClick('home')} 
+          <Link 
+            to="/" 
             className="flex cursor-pointer items-center gap-2 transition duration-200 hover:opacity-90 select-none group"
           >
             <img src={logoSvg} alt="Logo SoyDeCix" className="h-9 w-auto" />
@@ -132,12 +134,12 @@ export default function Navbar({ onNavigate, currentView: propCurrentView, onSel
                 <MapPin className="h-2.5 w-2.5 text-orange-500 animate-pulse shrink-0" /> Chiclayo • Perú
               </span>
             </div>
-          </div>
+          </Link>
 
           {/* Desktop Navigation Links */}
           <nav className="hidden md:flex items-center space-x-1.5 bg-slate-100/75 p-1 rounded-full border border-slate-200/50">
-            <button 
-              onClick={() => handleNavClick('inicio')}
+            <Link 
+              to="/inicio"
               className={`text-xs font-extrabold tracking-wide px-4 py-2 rounded-full transition duration-150 flex items-center gap-1.5 cursor-pointer ${
                 currentView === 'inicio'
                   ? 'bg-white text-blue-600 shadow-sm font-black' 
@@ -146,10 +148,10 @@ export default function Navbar({ onNavigate, currentView: propCurrentView, onSel
             >
               <Home className="h-4 w-4" />
               Inicio
-            </button>
+            </Link>
 
-            <button 
-              onClick={() => handleNavClick('home')}
+            <Link 
+              to="/"
               className={`text-xs font-extrabold tracking-wide px-4 py-2 rounded-full transition duration-150 flex items-center gap-1.5 cursor-pointer ${
                 currentView === 'home' || currentView === 'listing-detail'
                   ? 'bg-white text-blue-600 shadow-sm font-black' 
@@ -158,11 +160,23 @@ export default function Navbar({ onNavigate, currentView: propCurrentView, onSel
             >
               <Compass className="h-4 w-4" />
               Explorar
-            </button>
+            </Link>
+
+            <Link 
+              to="/ventas"
+              className={`text-xs font-extrabold tracking-wide px-4 py-2 rounded-full transition duration-150 flex items-center gap-1.5 cursor-pointer ${
+                currentView === 'ventas'
+                  ? 'bg-white text-violet-600 shadow-sm font-black' 
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+              }`}
+            >
+              <ShoppingBag className="h-4 w-4" />
+              Ventas
+            </Link>
             
             {user && (
-              <button 
-                onClick={() => handleNavClick('dashboard')}
+              <Link 
+                to="/dashboard"
                 className={`text-xs font-extrabold tracking-wide px-4 py-2 rounded-full transition duration-150 flex items-center gap-1.5 cursor-pointer ${
                   currentView === 'dashboard' 
                     ? 'bg-white text-blue-600 shadow-sm font-black' 
@@ -171,12 +185,12 @@ export default function Navbar({ onNavigate, currentView: propCurrentView, onSel
               >
                 <LayoutDashboard className="h-4 w-4" />
                 Mis Publicaciones
-              </button>
+              </Link>
             )}
 
             {isAdmin && (
-              <button 
-                onClick={() => handleNavClick('admin')}
+              <Link 
+                to="/admin"
                 className={`text-xs font-extrabold tracking-wide px-4 py-2 rounded-full transition duration-150 flex items-center gap-1.5 cursor-pointer ${
                   currentView === 'admin' 
                     ? 'bg-orange-500 text-white shadow-sm font-black' 
@@ -185,15 +199,15 @@ export default function Navbar({ onNavigate, currentView: propCurrentView, onSel
               >
                 <ShieldAlert className="h-4 w-4" />
                 Panel de Control
-              </button>
+              </Link>
             )}
           </nav>
 
           {/* Desktop Actions */}
           <div className="hidden md:flex items-center space-x-4">
             {user ? (
-                <div 
-                  onClick={() => navigate('/dashboard?tab=profile')}
+                <Link 
+                  to="/dashboard?tab=profile"
                   className="flex items-center space-x-3 bg-slate-50 border border-slate-200/60 pl-3.5 pr-2 py-1.5 rounded-full cursor-pointer hover:border-slate-300 transition duration-150"
                   title="Gestionar mi Perfil"
                 >
@@ -213,6 +227,7 @@ export default function Navbar({ onNavigate, currentView: propCurrentView, onSel
                   <button 
                     onClick={(e) => {
                       e.stopPropagation();
+                      e.preventDefault();
                       handleLogout();
                     }}
                     className="text-slate-400 hover:text-red-500 p-1.5 rounded-full hover:bg-red-50 transition border border-transparent hover:border-red-100"
@@ -220,23 +235,23 @@ export default function Navbar({ onNavigate, currentView: propCurrentView, onSel
                   >
                     <LogOut className="h-4 w-4" />
                   </button>
-                </div>
+                </Link>
             ) : (
-              <button 
-                onClick={() => handleNavClick('auth')}
+              <Link 
+                to="/auth"
                 className="text-xs font-extrabold border border-slate-200 text-slate-700 hover:text-blue-600 hover:border-blue-500 hover:bg-slate-50/50 px-4.5 py-2.5 rounded-full transition cursor-pointer"
               >
                 Iniciar Sesión
-              </button>
+              </Link>
             )}
 
-            <button 
-              onClick={() => handleNavClick('publicar')}
+            <Link 
+              to="/publicar"
               className="flex items-center gap-2 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 px-5 py-2.5 text-xs font-black uppercase text-white shadow-lg shadow-orange-500/10 hover:shadow-orange-500/20 transition duration-200 hover:-translate-y-0.5"
             >
               <PlusCircle className="h-4 w-4" />
               <span>Publicar Gratis</span>
-            </button>
+            </Link>
           </div>
 
           {/* Mobile — only hamburger in top header */}
@@ -291,20 +306,18 @@ export default function Navbar({ onNavigate, currentView: propCurrentView, onSel
           <PlusCircle className="h-6 w-6 shrink-0" />
         </button>
 
-        {/* Mis Publicaciones */}
-        {user ? (
-          <button 
-            onClick={() => handleNavClick('dashboard')}
-            className={`flex flex-col items-center gap-0.5 min-w-[48px] transition active:scale-95 cursor-pointer ${
-              currentView === 'dashboard' ? 'text-blue-600 font-extrabold' : 'text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            <LayoutDashboard className="h-5.5 w-5.5" />
-            <span className="text-[9px]">Panel</span>
-          </button>
-        ) : (
-          <div className="min-w-[48px]" /> /* spacer when no user */
-        )}
+        {/* Ventas */}
+        <button 
+          onClick={() => navigate('/ventas')}
+          className={`flex flex-col items-center gap-0.5 min-w-[48px] transition active:scale-95 cursor-pointer ${
+            currentView === 'ventas' ? 'text-violet-600 font-extrabold' : 'text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <ShoppingBag className="h-5.5 w-5.5" />
+          <span className="text-[9px]">Ventas</span>
+        </button>
+
+
 
         {/* Cuenta — always visible, opens account sheet */}
         <button 

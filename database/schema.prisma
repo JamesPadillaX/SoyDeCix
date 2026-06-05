@@ -77,12 +77,17 @@ model Publicacion {
   updatedAt     DateTime       @updatedAt
   
   // Especificaciones opcionales para alquileres y otros inmuebles
-  dormitorios   Int?
-  banos         Int?
-  amoblado      Boolean?
-  mascotas      Boolean?
-  cochera       Boolean?
-  areaMetros    Float?
+  dormitorios     Int?
+  banos           Int?
+  amoblado        Boolean?
+  mascotas        Boolean?
+  cochera         Boolean?
+  areaMetros      Float?
+
+  // Especificaciones para la sección Ventas de artículos de segunda mano
+  estadoProducto  String?   // NUEVO, COMO_NUEVO, BUEN_ESTADO, REGULAR, PARA_REPARAR
+  medidas         String?   // Ej. "1.80m x 0.90m x 0.45m"
+  caracteristicas String?   // Lista de características adicionales separadas por coma
 
   categoria     Categoria      @relation(fields: [categoriaId], references: [id])
   usuario       Usuario        @relation(fields: [usuarioId], references: [id], onDelete: Cascade)

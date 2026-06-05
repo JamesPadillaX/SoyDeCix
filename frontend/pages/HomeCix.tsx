@@ -15,6 +15,7 @@ import {
   Heart
 } from 'lucide-react';
 import { useAuth } from '../store/authStore';
+import chiclayoCity from '../assets/chiclayo_cityscape_hd.png';
 
 interface Noticia {
   id: string;
@@ -97,63 +98,34 @@ export default function HomeCix() {
   return (
     <div className="space-y-8 pb-16">
       
-      {/* CITY BANNER HERO (CHICLAYO) WITH GLASSMORPHISM AND MODERN VIBE */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-slate-900 p-8 md:p-12 text-white shadow-md min-h-[300px] flex flex-col justify-between">
-        {/* Background Image with Overlay */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center mix-blend-overlay opacity-60 transition-transform duration-700 hover:scale-105" 
-          style={{ backgroundImage: `url('https://images.unsplash.com/photo-1542224566-6e85f2e6772f?auto=format&fit=crop&w=1200&q=80')` }} 
+      {/* CITY BANNER HERO (CHICLAYO) - FULL-BLEED IMAGE HERO */}
+      <div className="relative overflow-hidden w-full aspect-[16/10] sm:aspect-[16/8] md:aspect-[21/8] bg-slate-100 shadow-md border-b border-slate-200/60 rounded-b-[2rem] sm:rounded-b-[3rem]">
+        <img 
+          src={chiclayoCity} 
+          alt="Chiclayo, Lambayeque" 
+          className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 hover:scale-101"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
+      </div>
 
-        {/* Top Badges */}
-        <div className="relative z-10 flex flex-wrap items-center gap-2">
-          <span className="flex items-center gap-1 bg-white/10 backdrop-blur-md border border-white/20 text-white font-extrabold text-[10px] px-3.5 py-1 rounded-full uppercase tracking-wider">
-            🏛 Chiclayo, Lambayeque
-          </span>
-          <span className="flex items-center gap-1 bg-emerald-500/90 text-white font-extrabold text-[10px] px-3.5 py-1 rounded-full uppercase tracking-wider animate-pulse">
-            <Activity className="h-3 w-3" /> Canales en vivo
-          </span>
-        </div>
-
-        {/* Hero Copy */}
-        <div className="relative z-10 max-w-2xl mt-12 space-y-3">
-          <h1 className="font-display text-3xl md:text-5xl font-black tracking-tight text-white leading-tight uppercase">
-            Portal Comunitario <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-200 to-emerald-400">
-              SoyDeCix
-            </span>
-          </h1>
-          <p className="text-xs md:text-sm text-slate-350 leading-relaxed max-w-lg">
-            Mantente al día con el estado de la plataforma, incidencias técnicas, mejoras del servicio, campañas de apoyo local y novedades en Chiclayo y Lambayeque.
-          </p>
-        </div>
-
-        {/* Bottom statistics panel inside Banner */}
-        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-white/10 mt-8">
-          <div>
-            <span className="text-[10px] text-slate-400 uppercase font-bold tracking-widest block">Servidores</span>
-            <span className="text-sm font-extrabold text-emerald-400 flex items-center gap-1">
-              <CheckCircle className="h-3.5 w-3.5" /> 99.9% Online
-            </span>
+      {/* PEQUEÑO ANUNCIO */}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="bg-gradient-to-r from-orange-500/10 via-amber-500/5 to-transparent border border-orange-200/65 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm">
+          <div className="h-9 w-9 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-orange-500/20">
+            <Sparkles className="h-4.5 w-4.5" />
           </div>
           <div>
-            <span className="text-[10px] text-slate-400 uppercase font-bold tracking-widest block">Soporte Cix</span>
-            <span className="text-sm font-extrabold text-white">Activo las 24h</span>
-          </div>
-          <div>
-            <span className="text-[10px] text-slate-400 uppercase font-bold tracking-widest block">Novedades</span>
-            <span className="text-sm font-extrabold text-white">Filtros Modernos</span>
-          </div>
-          <div>
-            <span className="text-[10px] text-slate-400 uppercase font-bold tracking-widest block">Moderación</span>
-            <span className="text-sm font-extrabold text-white">Auto-aprobación</span>
+            <h4 className="text-sm font-black text-slate-800 leading-tight">
+              Todo lo que buscas en Chiclayo, aquí está
+            </h4>
+            <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mt-0.5">
+              Portal de avisos libres de comisiones • SoyDeCix Chiclayo
+            </p>
           </div>
         </div>
       </div>
 
       {/* DOCK BAR FOR GENERAL NOTIFICATIONS & PAGE STATUS */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-4 gap-8">
         
         {/* Left Column: Filter list & platform configuration details */}
         <div className="lg:col-span-1 space-y-4">
