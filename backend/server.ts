@@ -10,6 +10,7 @@ import { seedDatabase } from '../database/seeders/seed.ts';
 
 async function bootstrap() {
   const app = express();
+  app.set('trust proxy', 1); // Trust first proxy (Render, Vercel, etc.)
   const PORT = 3000;
 
   // 1. Database Seeder
